@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume - Brody Behrens</title>
+    <link rel="stylesheet" href="CSS/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo">Brody Behrens</a>
+            <ul class="nav-menu">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="hobbies.html">Hobbies</a></li>
+                <li><a href="discover.html">Discover</a></li>
+                <li><a href="resume.html" class="active">Resume</a></li>
+                <li><a href="career.html">Career Interests</a></li>
+                <li><a href="game.html">Game</a></li>
+            </ul>
+            <div class="mobile-menu-toggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <h1>Professional Resume</h1>
+            <p>Brody Behrens - Financial Planning Student</p>
+            <a href="Brody Behrens.docx" class="download-btn" download>
+                <i class="fas fa-download"></i> Download PDF Resume
+            </a>
+        </div>
+    </section>
+
+    <!-- Resume Content -->
+    <section class="section">
+        <div class="container">
+            <!-- Contact Information -->
+            <div class="resume-section">
+                <h3>Contact Information</h3>
+                <div class="grid-2">
+                    <div>
+                        <p><strong>Name:</strong> Brody Behrens</p>
+                        <p><strong>Email:</strong> brody.behrens25@gmail.com</p>
+                        <p><strong>Phone:</strong> 952-463-5690</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Professional Summary -->
+            <div class="resume-section">
+                <h3>Professional Summary</h3>
+                <p>Dedicated financial planning student at the University of Minnesota-Duluth with a passion for helping individuals achieve their financial goals. Currently pursuing a degree in Financial Planning with plans to obtain the CFP (Certified Financial Planner) designation. Strong interpersonal skills and experience working with diverse clientele in customer service roles.</p>
+            </div>
+
+
+            <!-- Career Objectives -->
+            <div class="resume-section">
+                <h3>Career Objectives</h3>
+                <div class="card">
+                    <p><strong>Short-term Goals:</strong></p>
+                    <ul>
+                        <li>Complete Bachelor's degree in Financial Planning with honors</li>
+                        <li>Obtain relevant internships in financial services</li>
+                        <li>Build professional network in the financial planning industry</li>
+                        <li>Develop expertise in investment analysis and portfolio management</li>
+                    </ul>
+                    
+                    <p><strong>Long-term Goals:</strong></p>
+                    <ul>
+                        <li>Earn Certified Financial Planner (CFP) designation</li>
+                        <li>Become a licensed financial advisor</li>
+                        <li>Help individuals and families achieve their financial goals</li>
+                        <li>Build a successful practice focused on comprehensive financial planning</li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Call to Action -->
+    <section class="section" style="background-color: var(--primary-purple); color: var(--white);">
+        <div class="container text-center">
+            <h2 style="color: var(--white);">Interested in Working Together?</h2>
+            <p style="color: var(--light-grey); margin-bottom: 2rem;">Check out my career interests and the companies I'm passionate about working for.</p>
+            <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                <a href="career.html" class="btn" style="background: var(--white); color: var(--primary-purple);">View Career Interests</a>
+                <a href="hobbies.html" class="btn btn-outline" style="border-color: var(--white); color: var(--white);">Learn About Me</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 Brody Behrens. All rights reserved.</p>
+            <p>Financial Planning Student at University of Minnesota-Duluth</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        const mobileMenuToggle = document.querySelector('.mobile-menu-toggle');
+        const navMenu = document.querySelector('.nav-menu');
+
+        mobileMenuToggle.addEventListener('click', () => {
+            navMenu.classList.toggle('active');
+        });
+
+        // Add fade-in animation to sections on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('fade-in');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.resume-section').forEach(section => {
+            observer.observe(section);
+        });
+
+        // Download button functionality
+        document.querySelectorAll('.download-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                // Add a small delay to show the download is starting
+                this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Downloading...';
+                setTimeout(() => {
+                    this.innerHTML = '<i class="fas fa-file-pdf"></i> Download PDF Resume';
+                }, 2000);
+            });
+        });
+    </script>
+</body>
+</html>

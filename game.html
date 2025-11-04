@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Blackjack Game - Brody Behrens</title>
+    <link rel="stylesheet" href="CSS/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+    .game-section {
+      background: var(--primary-purple);
+      color: var(--white);
+      text-align: center;
+      margin: 0;
+      padding: 20px;
+      min-height: calc(100vh - 140px); /* Account for nav and footer */
+    }
+    h1 {
+      margin-bottom: 2rem;
+      color: var(--white);
+    }
+    #stats, #bet-controls, #controls, .hand, .audio-controls {
+      background: var(--dark-purple);
+      border-radius: 10px;
+      margin: 1rem auto;
+      max-width: 800px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+    #stats span {
+      margin: 0 1rem;
+      font-weight: 600;
+    }
+    #bet-controls input {
+      width: 120px;
+      padding: 0.75rem;
+      font-size: 1rem;
+      margin-right: 1rem;
+      border: 2px solid var(--light-purple);
+      border-radius: 5px;
+      background: var(--white);
+    }
+    #controls button,
+    #bet-controls button {
+      margin: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      font-size: 1rem;
+      border: none;
+      border-radius: 25px;
+      cursor: pointer;
+      background: var(--accent-color);
+      color: var(--white);
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+    #controls button:hover:not(:disabled),
+    #bet-controls button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+      background: #e8960a;
+    }
+    #controls button:disabled,
+    #bet-controls button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    .hand {
+      transition: all 0.3s ease;
+      background: var(--vikings-purple);
+      padding: 20px;
+    }
+    .hand .cards {
+      display: inline-flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      min-height: var(--card-height);
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      background: var(--vikings-purple);
+    }
+    .hand strong {
+      display: block;
+      margin-bottom: 1rem;
+      font-size: 1.2rem;
+      color: var(--vikings-gold);
+    }
+    .active-hand {
+      box-shadow: 0 0 20px 5px var(--vikings-gold);
+    }
+    /* Vikings Theme Colors */
+    :root {
+      --vikings-purple: #4F2683;
+      --vikings-gold: #FFC62F;
+      --vikings-light-purple: #8452BA;
+      --card-width: 120px;
+      --card-height: 160px;
+    }
+
+    .card {
+      width: var(--card-width);
+      height: var(--card-height);
+      margin: 0;
+      perspective: 1000px;
+      display: inline-block;
+      background: var(--vikings-purple);
+    }
+
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.6s;
+      transform: rotateY(180deg);
+      margin: 0;
+      padding: 0;
+    }
+
+    .card.flipped .card-inner {
+      transform: rotateY(0deg);
+    }
+
+    .card-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      overflow: hidden;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 10px;
+      box-sizing: border-box;
+      border: 2px solid var(--vikings-gold);
+      margin: 0;
+      background: var(--vikings-purple);
+    }
+
+    .card-front {
+      background: linear-gradient(135deg, var(--vikings-purple), var(--vikings-light-purple));
+      transform: rotateY(0deg);
+      color: var(--vikings-gold);
+      font-family: 'Arial Black', sans-serif;
+      text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      border: 3px solid var(--vikings-gold);
+    }
+
+    .card-front::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 80%;
+      height: 80%;
+      background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y="80" font-size="80" fill="%23FFC62F">⚜</text></svg>') center/contain no-repeat;
+      opacity: 0.2;
+    }
+
+    .card-back {
+      background: var(--vikings-purple);
+      transform: rotateY(180deg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 3px solid var(--vikings-gold);
+      background-image: repeating-linear-gradient(
+        45deg,
+        var(--vikings-purple),
+        var(--vikings-purple) 10px,
+        var(--vikings-light-purple) 10px,
+        var(--vikings-light-purple) 20px
+      );
+    }
+
+    .card-back::after {
+      content: '';
+      position: absolute;
+      width: 80%;
+      height: 80%;
+      background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y="80" font-size="80" fill="%23FFC62F">V</text></svg>') center/contain no-repeat;
+      opacity: 0.8;
+    }
+
+    .card-value {
+      font-size: 24px;
+      font-weight: bold;
+      margin: 0;
+      line-height: 1;
+    }
+
+    .card-value.top {
+      align-self: flex-start;
+    }
+
+    .card-value.bottom {
+      align-self: flex-end;
+      transform: rotate(180deg);
+    }
+
+    .card-suit {
+      font-size: 40px;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: var(--vikings-gold);
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    #message {
+      font-size: 1.2rem;
+      min-height: 24px;
+      margin-top: 1rem;
+      color: var(--light-purple);
+      font-weight: 500;
+    }
+
+    /* Vikings themed music toggle button */
+    #music-toggle {
+      background: linear-gradient(135deg, var(--vikings-purple), var(--vikings-light-purple));
+      border: 2px solid var(--vikings-gold);
+      color: var(--vikings-gold);
+      position: relative;
+      overflow: hidden;
+    }
+
+    #music-toggle:hover:not(:disabled) {
+      background: linear-gradient(135deg, var(--vikings-light-purple), var(--vikings-purple));
+      box-shadow: 0 0 15px var(--vikings-gold);
+    }
+
+    #music-toggle i {
+      margin-right: 8px;
+      font-size: 1.1em;
+    }
+
+    #music-toggle.playing {
+      background: linear-gradient(135deg, #2d5016, #4a7c23);
+      border-color: #90ee90;
+      color: #90ee90;
+    }
+
+    #music-toggle.playing:hover:not(:disabled) {
+      background: linear-gradient(135deg, #4a7c23, #2d5016);
+      box-shadow: 0 0 15px #90ee90;
+    }
+
+    /* Audio controls styling */
+    .audio-controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 2rem;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .volume-control {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--vikings-gold);
+      font-weight: 600;
+    }
+
+    .volume-control input[type="range"] {
+      width: 100px;
+      accent-color: var(--vikings-gold);
+    }
+
+    .volume-control span {
+      min-width: 30px;
+      text-align: right;
+    }
+
+    .audio-controls button {
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo">Brody Behrens</a>
+            <ul class="nav-menu">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="hobbies.html">Hobbies</a></li>
+                <li><a href="discover.html">Discover</a></li>
+                <li><a href="resume.html">Resume</a></li>
+                <li><a href="career.html">Career Interests</a></li>
+                <li><a href="game.html" class="active">Game</a></li>
+            </ul>
+            <div class="mobile-menu-toggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="game-section">
+
+  <h1>Blackjack</h1>
+
+  <div id="stats">
+    <span>Balance: $<span id="balance"></span></span>
+    <span>Wins: <span id="wins"></span></span>
+    <span>Losses: <span id="losses"></span></span>
+    <span>Ties: <span id="ties"></span></span>
+  </div>
+
+  <!-- Audio Controls Section -->
+  <div class="audio-controls">
+    <button id="music-toggle" title="Toggle background music">
+      <i class="fas fa-music"></i>
+      <span id="music-text">Music Off</span>
+    </button>
+    <div class="volume-control">
+      <label for="volume-slider">Volume:</label>
+      <input type="range" id="volume-slider" min="0" max="100" value="50">
+      <span id="volume-display">50%</span>
+    </div>
+  </div>
+
+  <!-- Hidden HTML5 Audio Elements -->
+  <audio id="background-music" loop preload="auto">
+    <source src="Audio/jazz-background-music-426859.mp3" type="audio/mpeg">
+  </audio>
+  
+  <audio id="deal-sound" preload="auto">
+    <source src="data:audio/wav;base64,UklGRiAAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=" type="audio/wav">
+  </audio>
+  
+  <audio id="win-sound" preload="auto">
+    <source src="data:audio/wav;base64,UklGRiAAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=" type="audio/wav">
+  </audio>
+  
+  <audio id="lose-sound" preload="auto">
+    <source src="data:audio/wav;base64,UklGRiAAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=" type="audio/wav">
+  </audio>
+
+  <div id="bet-controls">
+    <input type="number" id="bet-input" value="100" min="1"/>
+    <button id="place-bet">Place Bet</button>
+  </div>
+
+  <div class="hand" id="dealer-hand">
+    <strong>Dealer</strong>
+    <div class="cards" id="dealer-cards"></div>
+    <div>Score: <span id="dealer-score"></span></div>
+  </div>
+
+  <div id="player-hands"></div>
+
+  <div id="controls">
+    <button id="deal" disabled>Deal</button>
+    <button id="hit" disabled>Hit</button>
+    <button id="stand" disabled>Stand</button>
+    <button id="double" disabled>Double Down</button>
+    <button id="split" disabled>Split</button>
+    <button id="reset">Reset Game</button>
+  </div>
+
+  <div id="message"></div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 Brody Behrens. All rights reserved.</p>
+            <p>Financial Planning Student at University of Minnesota-Duluth</p>
+        </div>
+    </footer>
+
+    <!-- Mobile menu script -->
+    <script>
+        const mobileMenuToggle = document.querySelector('.mobile-menu-toggle');
+        const navMenu = document.querySelector('.nav-menu');
+
+        mobileMenuToggle.addEventListener('click', () => {
+            navMenu.classList.toggle('active');
+        });
+    </script>
+
+    <!-- Game Script -->
+    <script>
+    // constants
+    const INITIAL_BALANCE = 1000;
+    const BACK_IMAGE = 'https://deckofcardsapi.com/static/img/back.png';
+    const SUIT_MAP = {'♠':'S','♥':'H','♦':'D','♣':'C'};
+
+    // game state
+    let balance, wins, losses, ties;
+    let deck, dealerHand, playerHands, bets, activeHand, placedBet;
+
+    // audio state
+    let isMusicPlaying = false;
+    let backgroundMusic, dealSound, winSound, loseSound;
+
+    // elements
+    const balanceEl    = document.getElementById('balance');
+    const winsEl       = document.getElementById('wins');
+    const lossesEl     = document.getElementById('losses');
+    const tiesEl       = document.getElementById('ties');
+    const betInput     = document.getElementById('bet-input');
+    const placeBetBtn  = document.getElementById('place-bet');
+    const dealBtn      = document.getElementById('deal');
+    const hitBtn       = document.getElementById('hit');
+    const standBtn     = document.getElementById('stand');
+    const doubleBtn    = document.getElementById('double');
+    const splitBtn     = document.getElementById('split');
+    const resetBtn     = document.getElementById('reset');
+    const dealerCards  = document.getElementById('dealer-cards');
+    const dealerScore  = document.getElementById('dealer-score');
+    const playerHandsDiv = document.getElementById('player-hands');
+    const messageEl    = document.getElementById('message');
+
+    // audio elements
+    const musicToggleBtn = document.getElementById('music-toggle');
+    const musicText = document.getElementById('music-text');
+    const volumeSlider = document.getElementById('volume-slider');
+    const volumeDisplay = document.getElementById('volume-display');
+
+    // initialize all
+    function resetGame() {
+      balance     = INITIAL_BALANCE;
+      wins        = 0;
+      losses      = 0;
+      ties        = 0;
+      deck        = [];
+      dealerHand  = [];
+      playerHands = [];
+      bets        = [];
+      activeHand  = 0;
+      placedBet   = 0;
+
+      // controls reset
+      betInput.disabled    = false;
+      placeBetBtn.disabled = false;
+      dealBtn.disabled     = true;
+      hitBtn.disabled      = true;
+      standBtn.disabled    = true;
+      doubleBtn.disabled   = true;
+      splitBtn.disabled    = true;
+
+      // clear UI
+      dealerCards.innerHTML   = '';
+      playerHandsDiv.innerHTML = '';
+      dealerScore.textContent = '';
+      messageEl.textContent   = 'Game reset. Place your bet to start.';
+
+      updateStats();
+    }
+
+    function updateStats() {
+      balanceEl.textContent = balance;
+      winsEl.textContent    = wins;
+      lossesEl.textContent  = losses;
+      tiesEl.textContent    = ties;
+    }
+
+    // deck & card helpers
+    function createDeck() {
+      deck = [];
+      const suits = Object.keys(SUIT_MAP);
+      const values = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+      suits.forEach(s => values.forEach(v => deck.push({value:v, suit:s})));
+    }
+    function shuffle() {
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random()*(i+1));
+        [deck[i],deck[j]] = [deck[j],deck[i]];
+      }
+    }
+    function draw() {
+      if (deck.length < 10) {
+        createDeck();
+        shuffle();
+      }
+      return deck.pop();
+    }
+    function cardImageURL(card) {
+      let v = card.value==='10' ? '0' : card.value;
+      let s = SUIT_MAP[card.suit];
+      return `https://deckofcardsapi.com/static/img/${v+s}.png`;
+    }
+    function getValue(card) {
+      if (card.value==='A') return 11;
+      if (['J','Q','K'].includes(card.value)) return 10;
+      return +card.value;
+    }
+    function score(hand) {
+      let total = hand.reduce((sum,c)=>sum+getValue(c),0);
+      let aces = hand.filter(c=>c.value==='A').length;
+      while(total>21 && aces--) total -= 10;
+      return total;
+    }
+
+    // rendering
+    function getSuitSymbol(suit) {
+      switch(suit) {
+        case '♠': return '⚜'; // Using Fleur-de-lis for Spades
+        case '♥': return '🏈'; // Football for Hearts
+        case '♦': return '🛡️'; // Shield for Diamonds
+        case '♣': return '⚔️'; // Swords for Clubs
+        default: return suit;
+      }
+    }
+
+    function createCardElement(card, faceUp) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'card';
+      
+      const inner = document.createElement('div');
+      inner.className = 'card-inner';
+      
+      const front = document.createElement('div');
+      front.className = 'card-face card-front';
+      
+      // Top value
+      const topValue = document.createElement('div');
+      topValue.className = 'card-value top';
+      topValue.textContent = card.value;
+      
+      // Center suit
+      const centerSuit = document.createElement('div');
+      centerSuit.className = 'card-suit';
+      centerSuit.textContent = getSuitSymbol(card.suit);
+      
+      // Bottom value
+      const bottomValue = document.createElement('div');
+      bottomValue.className = 'card-value bottom';
+      bottomValue.textContent = card.value;
+      
+      front.append(topValue, centerSuit, bottomValue);
+      
+      const back = document.createElement('div');
+      back.className = 'card-face card-back';
+      
+      inner.append(front, back);
+      wrapper.appendChild(inner);
+      
+      if (faceUp) setTimeout(()=> wrapper.classList.add('flipped'), 100);
+      return wrapper;
+    }
+    function renderHands(hideHole=true) {
+      // dealer
+      dealerCards.innerHTML = '';
+      dealerHand.forEach((c,i)=>{
+        dealerCards.appendChild(
+          createCardElement(c, !(i===0 && hideHole))
+        );
+      });
+      dealerScore.textContent = hideHole ? '' : score(dealerHand);
+
+      // player
+      playerHandsDiv.innerHTML = '';
+      playerHands.forEach((hand,i)=>{
+        const box = document.createElement('div');
+        box.className = 'hand' + (i===activeHand ? ' active-hand' : '');
+        const lbl = document.createElement('strong');
+        lbl.textContent = `Hand ${i+1} (Bet $${bets[i]})`;
+        const cardsDiv = document.createElement('div');
+        cardsDiv.className = 'cards';
+        hand.forEach(c=> cardsDiv.appendChild(createCardElement(c, true)));
+        const sc = document.createElement('div');
+        sc.textContent = `Score: ${score(hand)}`;
+        box.append(lbl, cardsDiv, sc);
+        playerHandsDiv.appendChild(box);
+      });
+    }
+
+    // audio functions
+    function initAudio() {
+      backgroundMusic = document.getElementById('background-music');
+      dealSound = document.getElementById('deal-sound');
+      winSound = document.getElementById('win-sound');
+      loseSound = document.getElementById('lose-sound');
+
+      // Set initial volume
+      const volume = volumeSlider.value / 100;
+      if (backgroundMusic) backgroundMusic.volume = volume;
+      if (dealSound) dealSound.volume = volume;
+      if (winSound) winSound.volume = volume;
+      if (loseSound) loseSound.volume = volume;
+
+      // Add event listeners
+      musicToggleBtn.addEventListener('click', toggleMusic);
+      volumeSlider.addEventListener('input', updateVolume);
+    }
+
+    function toggleMusic() {
+      if (!backgroundMusic) return;
+
+      if (isMusicPlaying) {
+        backgroundMusic.pause();
+        musicToggleBtn.classList.remove('playing');
+        musicText.textContent = 'Music Off';
+        musicToggleBtn.innerHTML = '<i class="fas fa-music"></i><span id="music-text">Music Off</span>';
+        isMusicPlaying = false;
+      } else {
+        backgroundMusic.play().catch(e => {
+          console.log('Audio play failed:', e);
+          // Create a simple tone using Web Audio API as fallback
+          createFallbackAudio();
+        });
+        musicToggleBtn.classList.add('playing');
+        musicText.textContent = 'Music On';
+        musicToggleBtn.innerHTML = '<i class="fas fa-music"></i><span id="music-text">Music On</span>';
+        isMusicPlaying = true;
+      }
+    }
+
+    function updateVolume() {
+      const volume = volumeSlider.value / 100;
+      volumeDisplay.textContent = volumeSlider.value + '%';
+
+      if (backgroundMusic) backgroundMusic.volume = volume;
+      if (dealSound) dealSound.volume = volume;
+      if (winSound) winSound.volume = volume;
+      if (loseSound) loseSound.volume = volume;
+    }
+
+    function createFallbackAudio() {
+      // Simple Web Audio API fallback for background music
+      try {
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+        
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+        
+        oscillator.frequency.setValueAtTime(220, audioContext.currentTime); // A3 note
+        gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+        
+        oscillator.start();
+        
+        // Auto-stop after 3 seconds
+        setTimeout(() => {
+          oscillator.stop();
+        }, 3000);
+      } catch (e) {
+        console.log('Web Audio API not supported');
+      }
+    }
+
+    function playDealSound() {
+      if (dealSound) {
+        dealSound.currentTime = 0;
+        dealSound.play().catch(e => console.log('Deal sound failed:', e));
+      } else {
+        // Fallback: simple click sound
+        createClickSound();
+      }
+    }
+
+    function playWinSound() {
+      if (winSound) {
+        winSound.currentTime = 0;
+        winSound.play().catch(e => console.log('Win sound failed:', e));
+      } else {
+        // Fallback: ascending tones
+        createWinSound();
+      }
+    }
+
+    function playLoseSound() {
+      if (loseSound) {
+        loseSound.currentTime = 0;
+        loseSound.play().catch(e => console.log('Lose sound failed:', e));
+      } else {
+        // Fallback: descending tones
+        createLoseSound();
+      }
+    }
+
+    function createClickSound() {
+      try {
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+        
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+        
+        oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+        gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+        
+        oscillator.start();
+        oscillator.stop(audioContext.currentTime + 0.1);
+      } catch (e) {
+        console.log('Click sound creation failed');
+      }
+    }
+
+    function createWinSound() {
+      try {
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        
+        // Play ascending notes
+        [523, 659, 784].forEach((freq, index) => {
+          setTimeout(() => {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(freq, audioContext.currentTime);
+            gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+            
+            oscillator.start();
+            oscillator.stop(audioContext.currentTime + 0.3);
+          }, index * 100);
+        });
+      } catch (e) {
+        console.log('Win sound creation failed');
+      }
+    }
+
+    function createLoseSound() {
+      try {
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        
+        // Play descending notes
+        [392, 349, 294].forEach((freq, index) => {
+          setTimeout(() => {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(freq, audioContext.currentTime);
+            gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.4);
+            
+            oscillator.start();
+            oscillator.stop(audioContext.currentTime + 0.4);
+          }, index * 150);
+        });
+      } catch (e) {
+        console.log('Lose sound creation failed');
+      }
+    }
+
+    // game flow
+    function placeBet() {
+      const b = Math.floor(+betInput.value);
+      if (!b || b<1 || b>balance) {
+        alert('Enter a valid bet up to your balance.');
+        return;
+      }
+      placedBet = b;
+      balance -= b;
+      updateStats();
+      betInput.disabled    = true;
+      placeBetBtn.disabled = true;
+      dealBtn.disabled     = false;
+      messageEl.textContent = `Bet placed: $${b}`;
+    }
+
+    function startRound() {
+      playDealSound(); // Play deal sound at start of round
+      createDeck(); shuffle();
+      dealerHand  = [draw(), draw()];
+      playerHands = [[draw(), draw()]];
+      bets        = [placedBet];
+      activeHand  = 0;
+
+      // controls
+      dealBtn.disabled   = true;
+      hitBtn.disabled    = false;
+      standBtn.disabled  = false;
+      doubleBtn.disabled = balance >= placedBet;
+      splitBtn.disabled  =
+        playerHands[0][0].value===playerHands[0][1].value &&
+        balance >= placedBet;
+
+      renderHands();
+      messageEl.textContent = 'Choose Hit, Stand, Double or Split';
+    }
+
+    function onHit() {
+      playDealSound(); // Play deal sound when hitting
+      playerHands[activeHand].push(draw());
+      renderHands();
+      if (score(playerHands[activeHand])>21) {
+        messageEl.textContent = `Hand ${activeHand+1} busts!`;
+        nextHandOrDealer();
+      }
+    }
+
+    function onStand() {
+      nextHandOrDealer();
+    }
+
+    function onDouble() {
+      playDealSound(); // Play deal sound when doubling
+      balance -= placedBet;
+      bets[activeHand] *= 2;
+      updateStats();
+      playerHands[activeHand].push(draw());
+      renderHands();
+      messageEl.textContent = `Doubled Down on Hand ${activeHand+1}`;
+      nextHandOrDealer();
+    }
+
+    function onSplit() {
+      playDealSound(); // Play deal sound when splitting
+      balance -= placedBet;
+      updateStats();
+      const h = playerHands[0];
+      playerHands = [
+        [h[0], draw()],
+        [h[1], draw()]
+      ];
+      bets = [placedBet, placedBet];
+      activeHand = 0;
+      splitBtn.disabled = true;
+      doubleBtn.disabled = true;
+      renderHands();
+      messageEl.textContent = 'Playing Hand 1';
+    }
+
+    function nextHandOrDealer() {
+      if (activeHand < playerHands.length - 1) {
+        activeHand++;
+        renderHands();
+        messageEl.textContent = `Playing Hand ${activeHand+1}`;
+      } else {
+        dealerPlay();
+      }
+    }
+
+    function dealerPlay() {
+      hitBtn.disabled    = true;
+      standBtn.disabled  = true;
+      doubleBtn.disabled = true;
+      splitBtn.disabled  = true;
+      while (score(dealerHand) < 17) {
+        dealerHand.push(draw());
+      }
+      renderHands(false);
+      settle();
+      dealBtn.disabled     = false;
+      betInput.disabled    = false;
+      placeBetBtn.disabled = false;
+    }
+
+    function settle() {
+      const ds = score(dealerHand);
+      let hasWin = false;
+      let hasLoss = false;
+      
+      playerHands.forEach((hand,i)=>{
+        const ps = score(hand), b = bets[i];
+        if (ps>21) {
+          losses++;
+          hasLoss = true;
+        } else if (ds>21 || ps>ds) {
+          wins++;
+          hasWin = true;
+          balance += b*2;
+        } else if (ps===ds) {
+          ties++;
+          balance += b;
+        } else {
+          losses++;
+          hasLoss = true;
+        }
+      });
+      
+      updateStats();
+      
+      // Play appropriate sound based on result
+      if (hasWin && !hasLoss) {
+        playWinSound();
+        messageEl.textContent += ' – You Win! 🏆';
+      } else if (hasLoss && !hasWin) {
+        playLoseSound();
+        messageEl.textContent += ' – You Lose! 😞';
+      } else {
+        messageEl.textContent += ' – Round Over';
+      }
+    }
+
+    // hook up
+    placeBetBtn.addEventListener('click', placeBet);
+    dealBtn.addEventListener('click', startRound);
+    hitBtn.addEventListener('click', onHit);
+    standBtn.addEventListener('click', onStand);
+    doubleBtn.addEventListener('click', onDouble);
+    splitBtn.addEventListener('click', onSplit);
+    resetBtn.addEventListener('click', resetGame);
+
+    // Initialize audio when page loads
+    document.addEventListener('DOMContentLoaded', initAudio);
+
+    // start
+    resetGame();
+  </script>
+</body>
+</html>
